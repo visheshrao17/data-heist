@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Best Wine For You — The Story</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --noir: #0a0608;
+    --burgundy: #5c1228;
+    --burgundy-mid: #8b1a35;
+    --rose: #c4566a;
+    --gold: #c9963a;
+    --gold-light: #e8c07a;
+    --cream: #f5ede0;
+    --muted: rgba(245,237,224,0.5);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    background: var(--noir);
+    color: var(--cream);
+    font-family: 'Josefin Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  /* ── NAV DOTS ── */
+  .nav-dots {
+    position: fixed; right: 2rem; top: 50%; transform: translateY(-50%);
+    z-index: 100; display: flex; flex-direction: column; gap: 10px;
+  }
+  .nav-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(245,237,224,0.25); border: 1px solid rgba(245,237,224,0.4);
+    cursor: pointer; transition: all 0.3s;
+  }
+  .nav-dot.active { background: var(--gold); border-color: var(--gold); transform: scale(1.6); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar {
+    position: fixed; top: 0; left: 0; height: 2px; z-index: 200;
+    background: linear-gradient(90deg, var(--burgundy-mid), var(--gold));
+    width: 0%; transition: width 0.1s linear;
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    position: relative; overflow: hidden;
+    padding: 4rem 2rem;
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  section.visible { opacity: 1; transform: translateY(0); }
+
+  .container { max-width: 900px; width: 100%; margin: 0 auto; position: relative; z-index: 2; }
+
+  /* ── DECORATIVE LINES ── */
+  .deco-line {
+    display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;
+  }
+  .deco-line::before, .deco-line::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .deco-line span {
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.65rem; letter-spacing: 0.35em;
+    text-transform: uppercase; color: var(--gold);
+  }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.62rem; letter-spacing: 0.4em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 1rem; display: block;
+  }
+
+  /* ── HERO ── */
+  #hero { text-align: center; }
+  #hero .bg-orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(80px); pointer-events: none;
+  }
+  #hero .orb1 { width: 600px; height: 600px; background: radial-gradient(circle, rgba(92,18,40,0.6) 0%, transparent 70%); top: -150px; left: -100px; }
+  #hero .orb2 { width: 400px; height: 400px; background: radial-gradient(circle, rgba(201,150,58,0.15) 0%, transparent 70%); bottom: -50px; right: -50px; }
+
+  .hero-eyebrow {
+    font-size: 0.7rem; letter-spacing: 0.5em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 2rem;
+    animation: fadeSlideUp 1s ease 0.2s both;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 10vw, 8rem);
+    font-weight: 300; line-height: 0.95;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.5rem;
+    animation: fadeSlideUp 1s ease 0.4s both;
+  }
+  .hero-title em { font-style: italic; color: var(--rose); }
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    font-weight: 300; font-style: italic;
+    color: var(--muted); margin-bottom: 3rem; margin-top: 0.5rem;
+    animation: fadeSlideUp 1s ease 0.6s both;
+  }
+  .scroll-hint {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    animation: fadeSlideUp 1s ease 1.2s both;
+  }
+  .scroll-hint span { font-size: 0.6rem; letter-spacing: 0.4em; text-transform: uppercase; color: var(--muted); }
+  .scroll-arrow {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  /* ── QUOTE SECTION ── */
+  #quote { text-align: center; }
+  #quote .bg-orb2 {
+    position: absolute; width: 700px; height: 700px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(139,26,53,0.35) 0%, transparent 65%);
+    top: 50%; left: 50%; transform: translate(-50%,-50%);
+    filter: blur(60px); pointer-events: none;
+  }
+  .big-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 5.5vw, 4.5rem);
+    font-weight: 300; font-style: italic;
+    line-height: 1.2; letter-spacing: 0.02em;
+    color: var(--cream);
+    position: relative; display: inline-block;
+  }
+  .big-quote::before {
+    content: '"';
+    font-size: 8rem; line-height: 0; vertical-align: -0.4em;
+    color: var(--burgundy-mid); margin-right: 0.1em; font-style: normal;
+  }
+  .big-quote em { color: var(--gold-light); font-style: italic; }
+  .quote-attr {
+    margin-top: 2rem; font-size: 0.7rem; letter-spacing: 0.4em;
+    text-transform: uppercase; color: var(--gold);
+  }
+
+  /* ── TASTE PROFILES ── */
+  #taste { }
+  .taste-intro {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 300; line-height: 1.25;
+    margin-bottom: 3rem;
+  }
+  .taste-intro em { font-style: italic; color: var(--rose); }
+
+  .profiles-wrap {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    border: 1px solid rgba(201,150,58,0.2);
+  }
+  .profile-tile {
+    padding: 1.75rem 1.5rem;
+    border: 1px solid rgba(201,150,58,0.1);
+    transition: background 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .profile-tile::before {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    height: 2px; width: 0%;
+    background: linear-gradient(90deg, var(--burgundy-mid), var(--gold));
+    transition: width 0.4s ease;
+  }
+  .profile-tile:hover { background: rgba(92,18,40,0.3); }
+  .profile-tile:hover::before { width: 100%; }
+  .tile-letter {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem; font-weight: 300; font-style: italic;
+    color: rgba(201,150,58,0.25); line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .tile-name { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.5rem; }
+  .tile-desc { font-size: 0.82rem; line-height: 1.6; color: var(--muted); }
+  .tile-tags { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 4px; }
+  .tile-tag {
+    font-size: 0.62rem; letter-spacing: 0.1em; padding: 3px 8px;
+    border: 1px solid rgba(201,150,58,0.25); color: rgba(201,150,58,0.7);
+  }
+
+  /* ── DIMENSIONS ── */
+  #dimensions { }
+  .dim-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 300; margin-bottom: 3rem; line-height: 1.25;
+  }
+  .dim-heading em { font-style: italic; color: var(--gold-light); }
+  .dims-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+  .dim-block {
+    padding: 2rem; border: 1px solid rgba(245,237,224,0.06);
+    position: relative; overflow: hidden;
+  }
+  .dim-block::after {
+    content: ''; position: absolute; top: 0; right: 0;
+    width: 3px; height: 0%;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    transition: height 0.5s ease;
+  }
+  .dim-block:hover::after { height: 100%; }
+  .dim-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 4rem; font-weight: 300; font-style: italic;
+    color: rgba(201,150,58,0.12); line-height: 1;
+    position: absolute; top: 1rem; right: 1.5rem;
+  }
+  .dim-name { font-size: 0.7rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.75rem; }
+  .dim-desc { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-weight: 300; line-height: 1.5; margin-bottom: 0.75rem; }
+  .dim-range { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.05em; }
+  .dim-range span { color: var(--rose); }
+
+  /* ── QUALITY FACTORS ── */
+  #quality { }
+  .quality-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 300; margin-bottom: 0.5rem; line-height: 1.2;
+  }
+  .quality-intro { color: var(--muted); font-size: 0.85rem; line-height: 1.7; max-width: 600px; margin-bottom: 3rem; }
+  .factors-list { display: flex; flex-direction: column; gap: 0; }
+  .factor-row {
+    display: flex; align-items: center; gap: 2rem;
+    padding: 1.25rem 0; border-bottom: 1px solid rgba(245,237,224,0.07);
+    transition: padding-left 0.3s ease;
+  }
+  .factor-row:hover { padding-left: 0.5rem; }
+  .factor-rank {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem; font-weight: 300; font-style: italic;
+    color: rgba(201,150,58,0.25); width: 2.5rem; flex-shrink: 0;
+    text-align: center;
+  }
+  .factor-info { flex: 1; }
+  .factor-name { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase; color: var(--cream); margin-bottom: 0.25rem; }
+  .factor-note { font-size: 0.78rem; color: var(--muted); }
+  .factor-bar-wrap { width: 200px; flex-shrink: 0; }
+  .factor-bar-track { height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+  .factor-bar-fill { height: 100%; border-radius: 2px; transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1); width: 0; }
+  .factor-corr { font-size: 0.72rem; text-align: right; margin-top: 4px; font-family: 'Josefin Sans', sans-serif; }
+  .pos { color: #6cd98a; }
+  .neg { color: #e88a7e; }
+
+  /* ── PREMIUM WINE ── */
+  #premium { text-align: center; }
+  .premium-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(92,18,40,0.55) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .premium-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: 300; font-style: italic;
+    line-height: 1.1; margin-bottom: 1rem;
+  }
+  .premium-heading strong { font-style: normal; font-weight: 300; color: var(--gold); }
+  .premium-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 3rem; letter-spacing: 0.1em; }
+  .premium-criteria {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px;
+    margin-bottom: 3rem; background: rgba(201,150,58,0.15);
+  }
+  .criterion {
+    background: var(--noir); padding: 2rem 1.5rem;
+    text-align: left; position: relative; overflow: hidden;
+  }
+  .criterion::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    transform: scaleX(0); transition: transform 0.5s ease;
+  }
+  .criterion:hover::before { transform: scaleX(1); }
+  .crit-icon { font-size: 1.5rem; margin-bottom: 1rem; display: block; }
+  .crit-title { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.5rem; }
+  .crit-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem; font-weight: 300; color: var(--cream); margin-bottom: 0.25rem;
+  }
+  .crit-desc { font-size: 0.75rem; color: var(--muted); line-height: 1.6; }
+
+  .premium-insight {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.3rem, 3vw, 2.2rem);
+    font-weight: 300; font-style: italic;
+    color: var(--cream); line-height: 1.4;
+  }
+  .premium-insight em { color: var(--gold-light); font-style: normal; }
+
+  /* ── MODEL ── */
+  #model { }
+  .model-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4.5vw, 3.5rem);
+    font-weight: 300; line-height: 1.1; margin-bottom: 1rem;
+  }
+  .model-heading em { font-style: italic; color: var(--rose); }
+  .model-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 3rem; max-width: 500px; line-height: 1.7; }
+  .model-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+  .model-step {
+    padding: 2rem 1.5rem; border: 1px solid rgba(245,237,224,0.08);
+    position: relative; overflow: hidden;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease, background 0.3s;
+  }
+  .model-step.animate { opacity: 1; transform: translateY(0); }
+  .model-step:hover { background: rgba(92,18,40,0.2); }
+  .step-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.5rem; font-weight: 300; font-style: italic;
+    color: rgba(201,150,58,0.2); line-height: 1; margin-bottom: 1rem;
+  }
+  .step-title { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.75rem; }
+  .step-items { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+  .step-items li { font-size: 0.78rem; color: var(--muted); line-height: 1.5; padding-left: 1rem; position: relative; }
+  .step-items li::before { content: '→'; position: absolute; left: 0; color: var(--rose); font-size: 0.7rem; }
+
+  /* ── CHEERS SECTION ── */
+  #cheers-section {
+    text-align: center; background: var(--noir);
+    position: relative; overflow: hidden;
+  }
+  .cheers-bg {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 90% 70% at 50% 50%, rgba(92,18,40,0.4) 0%, transparent 70%);
+  }
+  .cheers-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: 300; font-style: italic; margin-bottom: 0.5rem;
+  }
+  .cheers-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 2.5rem; letter-spacing: 0.15em; }
+  .cheers-btn {
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.4em;
+    text-transform: uppercase; color: var(--noir);
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    border: none; padding: 1.1rem 3.5rem; cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .cheers-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .cheers-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(201,150,58,0.4); }
+  .cheers-btn:hover::before { opacity: 1; }
+  .cheers-btn span { position: relative; z-index: 1; }
+  .cheers-btn:active { transform: scale(0.97); }
+
+  /* ── CANVAS FOR ANIMATION ── */
+  #cheers-canvas {
+    position: fixed; inset: 0; pointer-events: none; z-index: 999;
+    display: none;
+  }
+
+  /* ── GLASSES ANIMATION ── */
+  .glasses-container {
+    position: fixed; inset: 0; pointer-events: none; z-index: 998;
+    display: flex; align-items: center; justify-content: center;
+    display: none;
+  }
+  .glasses-inner { display: flex; align-items: flex-end; gap: 0; }
+  .wine-glass {
+    width: 80px; opacity: 0; position: relative;
+    filter: drop-shadow(0 0 20px rgba(201,150,58,0.6));
+  }
+  .glass-left { transform: translateX(60px) rotate(-15deg); }
+  .glass-right { transform: translateX(-60px) rotate(15deg); }
+
+  /* ── CHEERS OVERLAY ── */
+  .cheers-overlay {
+    position: fixed; inset: 0; z-index: 997;
+    background: rgba(10,6,8,0); pointer-events: none; display: none;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center; padding: 3rem; border-top: 1px solid rgba(201,150,58,0.15);
+    position: relative; z-index: 2;
+  }
+  footer span { font-size: 0.65rem; letter-spacing: 0.4em; text-transform: uppercase; color: rgba(245,237,224,0.25); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.3); }
+  }
+  @keyframes glassIn {
+    to { opacity: 1; transform: translateX(0) rotate(0deg); }
+  }
+  @keyframes glassClinkLeft {
+    0% { transform: rotate(0deg); }
+    30% { transform: rotate(10deg) translateX(5px); }
+    60% { transform: rotate(-4deg); }
+    100% { transform: rotate(0deg); }
+  }
+  @keyframes glassClinkRight {
+    0% { transform: rotate(0deg); }
+    30% { transform: rotate(-10deg) translateX(-5px); }
+    60% { transform: rotate(4deg); }
+    100% { transform: rotate(0deg); }
+  }
+  @keyframes sparkle {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-120px) scale(0); opacity: 0; }
+  }
+  @keyframes overlayFlash {
+    0% { background: rgba(10,6,8,0); }
+    15% { background: rgba(92,18,40,0.25); }
+    40% { background: rgba(10,6,8,0); }
+  }
+  @keyframes cheersTextPop {
+    0% { transform: translate(-50%,-50%) scale(0.5); opacity: 0; }
+    40% { transform: translate(-50%,-50%) scale(1.1); opacity: 1; }
+    70% { transform: translate(-50%,-50%) scale(0.97); opacity: 1; }
+    100% { transform: translate(-50%,-50%) scale(1); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Progress Bar -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- Nav Dots -->
+<nav class="nav-dots" id="navDots">
+  <div class="nav-dot active" data-target="hero"></div>
+  <div class="nav-dot" data-target="quote"></div>
+  <div class="nav-dot" data-target="taste"></div>
+  <div class="nav-dot" data-target="dimensions"></div>
+  <div class="nav-dot" data-target="quality"></div>
+  <div class="nav-dot" data-target="premium"></div>
+  <div class="nav-dot" data-target="model"></div>
+  <div class="nav-dot" data-target="cheers-section"></div>
+</nav>
+
+<!-- Canvas for Confetti -->
+<canvas id="cheers-canvas"></canvas>
+<div class="cheers-overlay" id="cheersOverlay"></div>
+<div class="glasses-container" id="glassesContainer">
+  <div class="glasses-inner">
+    <div class="wine-glass glass-left" id="glassLeft">
+      <svg viewBox="0 0 80 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 10 Q10 50 18 80 Q24 100 40 105 Q56 100 62 80 Q70 50 60 10 Z" fill="rgba(139,26,53,0.85)" stroke="rgba(201,150,58,0.9)" stroke-width="1.5"/>
+        <path d="M22 12 Q13 48 20 76 Q26 96 40 100 Q54 96 60 76 Q67 48 58 12 Z" fill="rgba(92,18,40,0.5)"/>
+        <ellipse cx="40" cy="10" rx="20" ry="4" fill="rgba(201,150,58,0.5)" stroke="rgba(201,150,58,0.9)" stroke-width="1"/>
+        <path d="M38 105 L37 130 L43 130 L42 105" fill="rgba(201,150,58,0.7)" stroke="rgba(201,150,58,0.9)" stroke-width="1"/>
+        <line x1="28" y1="130" x2="52" y2="130" stroke="rgba(201,150,58,0.9)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M24 55 Q32 48 40 52 Q48 56 56 50" stroke="rgba(245,237,224,0.15)" stroke-width="1" fill="none"/>
+      </svg>
+    </div>
+    <div class="wine-glass glass-right" id="glassRight">
+      <svg viewBox="0 0 80 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 10 Q10 50 18 80 Q24 100 40 105 Q56 100 62 80 Q70 50 60 10 Z" fill="rgba(139,26,53,0.85)" stroke="rgba(201,150,58,0.9)" stroke-width="1.5"/>
+        <path d="M22 12 Q13 48 20 76 Q26 96 40 100 Q54 96 60 76 Q67 48 58 12 Z" fill="rgba(92,18,40,0.5)"/>
+        <ellipse cx="40" cy="10" rx="20" ry="4" fill="rgba(201,150,58,0.5)" stroke="rgba(201,150,58,0.9)" stroke-width="1"/>
+        <path d="M38 105 L37 130 L43 130 L42 105" fill="rgba(201,150,58,0.7)" stroke="rgba(201,150,58,0.9)" stroke-width="1"/>
+        <line x1="28" y1="130" x2="52" y2="130" stroke="rgba(201,150,58,0.9)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M24 55 Q32 48 40 52 Q48 56 56 50" stroke="rgba(245,237,224,0.15)" stroke-width="1" fill="none"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ── SECTION 1: HERO ── -->
+<section id="hero" class="visible">
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+  <div class="container" style="text-align:center">
+    <p class="hero-eyebrow">A Data Story &nbsp;·&nbsp; Wine Intelligence &nbsp;·&nbsp; Rishihood University</p>
+    <h1 class="hero-title">The <em>Best</em><br>Wine For You</h1>
+    <p class="hero-subtitle">What 32,485 bottles taught us about taste, quality & the science of preference</p>
+    <div class="deco-line"><span>scroll to explore</span></div>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ── SECTION 2: QUOTE ── -->
+<section id="quote">
+  <div class="bg-orb2"></div>
+  <div class="container" style="text-align:center; max-width:800px">
+    <span class="section-label">The Philosophy</span>
+    <p class="big-quote">Ya to <em>win</em> hai,<br>ya to <em>wine</em>.</p>
+    <p class="quote-attr">— The spirit behind every great recommendation</p>
+  </div>
+</section>
+
+<!-- ── SECTION 3: TASTE PROFILES ── -->
+<section id="taste">
+  <div class="container">
+    <span class="section-label">Chapter I &nbsp;·&nbsp; Human Palates</span>
+    <p class="taste-intro">Not everyone tastes the same.<br>Data reveals <em>six distinct tribes</em> of wine lovers.</p>
+    <div class="profiles-wrap">
+      <div class="profile-tile">
+        <div class="tile-letter">A</div>
+        <div class="tile-name">The Dry Purist</div>
+        <div class="tile-desc">Bone-dry. Clean finish. Minimal sugar. Appreciates crisp acidity above all else.</div>
+        <div class="tile-tags"><span class="tile-tag">Sugar &lt;4g/L</span><span class="tile-tag">High acidity</span><span class="tile-tag">Pinot Grigio</span></div>
+      </div>
+      <div class="profile-tile">
+        <div class="tile-letter">B</div>
+        <div class="tile-name">The Sweet Seeker</div>
+        <div class="tile-desc">Drawn to off-dry and medium-sweet profiles. Finds comfort in gentle sugar warmth.</div>
+        <div class="tile-tags"><span class="tile-tag">Sugar &gt;8g/L</span><span class="tile-tag">Soft acidity</span><span class="tile-tag">Riesling</span></div>
+      </div>
+      <div class="profile-tile">
+        <div class="tile-letter">C</div>
+        <div class="tile-name">The Bold &amp; Full</div>
+        <div class="tile-desc">Wants presence. High alcohol, commanding body, a wine that announces itself.</div>
+        <div class="tile-tags"><span class="tile-tag">ABV &gt;12%</span><span class="tile-tag">Full body</span><span class="tile-tag">Premium reds</span></div>
+      </div>
+      <div class="profile-tile">
+        <div class="tile-letter">D</div>
+        <div class="tile-name">The Smooth &amp; Mellow</div>
+        <div class="tile-desc">Dislikes sharp or vinegary notes. Seeks gentle, easy-drinking wines with soft edges.</div>
+        <div class="tile-tags"><span class="tile-tag">Low VA &lt;0.3</span><span class="tile-tag">Soft tannins</span><span class="tile-tag">Medium body</span></div>
+      </div>
+      <div class="profile-tile">
+        <div class="tile-letter">E</div>
+        <div class="tile-name">The Curious Explorer</div>
+        <div class="tile-desc">Seeks complexity — mineral, bright, slightly edgy wines that intrigue and evolve.</div>
+        <div class="tile-tags"><span class="tile-tag">High citric</span><span class="tile-tag">Bright SO₂</span><span class="tile-tag">Top-tier whites</span></div>
+      </div>
+      <div class="profile-tile">
+        <div class="tile-letter">F</div>
+        <div class="tile-name">The Casual Sipper</div>
+        <div class="tile-desc">Not opinionated — just wants something balanced and pleasant. The everyday drinker.</div>
+        <div class="tile-tags"><span class="tile-tag">Balanced</span><span class="tile-tag">Quality 5–6</span><span class="tile-tag">Any type</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SECTION 4: DIMENSIONS ── -->
+<section id="dimensions">
+  <div class="container">
+    <span class="section-label">Chapter II &nbsp;·&nbsp; The Four Axes of Taste</span>
+    <p class="dim-heading">Every palate can be mapped<br>across <em>four independent dimensions</em>.</p>
+    <div class="dims-grid">
+      <div class="dim-block">
+        <div class="dim-number">01</div>
+        <div class="dim-name">Sweetness</div>
+        <div class="dim-desc">How much residual sugar do you want to feel? From crisp and dry to lusciously sweet.</div>
+        <div class="dim-range">Residual sugar: <span>0 g/L → 65 g/L</span></div>
+      </div>
+      <div class="dim-block">
+        <div class="dim-number">02</div>
+        <div class="dim-name">Acidity / Sharpness</div>
+        <div class="dim-desc">Do you want a wine that bites back — or one that glides down without friction?</div>
+        <div class="dim-range">Volatile + fixed acidity, pH: <span>smooth ↔ crisp</span></div>
+      </div>
+      <div class="dim-block">
+        <div class="dim-number">03</div>
+        <div class="dim-name">Body &amp; Strength</div>
+        <div class="dim-desc">Alcohol and density define presence. Light and delicate vs bold and commanding.</div>
+        <div class="dim-range">Alcohol: <span>8% → 14.9%</span> &nbsp;·&nbsp; Density: <span>0.987 → 1.038</span></div>
+      </div>
+      <div class="dim-block">
+        <div class="dim-number">04</div>
+        <div class="dim-name">Freshness &amp; Minerality</div>
+        <div class="dim-desc">Citric acid, sulphates and free SO₂ create that alive, electric quality on the tongue.</div>
+        <div class="dim-range">Citric acid: <span>0 → 1.66 g/L</span> &nbsp;·&nbsp; Sulphates: <span>0.22 → 2.0</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SECTION 5: QUALITY FACTORS ── -->
+<section id="quality">
+  <div class="container">
+    <span class="section-label">Chapter III &nbsp;·&nbsp; What Makes a Wine Good</span>
+    <p class="quality-heading">The chemistry of quality,<br>ranked by data.</p>
+    <p class="quality-intro">These 11 measurable features were correlated against expert quality scores across 6,449 unique wines. Some help. Some hurt. All matter.</p>
+    <div class="factors-list" id="factorsList">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ── SECTION 6: PREMIUM WINE ── -->
+<section id="premium">
+  <div class="premium-bg"></div>
+  <div class="container">
+    <span class="section-label">Chapter IV &nbsp;·&nbsp; What is Premium?</span>
+    <p class="premium-heading">A premium wine is not<br>just <strong>expensive</strong>.</p>
+    <p class="premium-sub">It is chemically precise. Data-backed. Consistently exceptional.</p>
+    <div class="premium-criteria">
+      <div class="criterion">
+        <span class="crit-icon">🫧</span>
+        <div class="crit-title">Alcohol</div>
+        <div class="crit-val">≥ 11.4%</div>
+        <div class="crit-desc">High-quality wines (score 7–9) average 11.4% ABV vs 10.2% for low-quality. The single strongest predictor — correlation +0.44.</div>
+      </div>
+      <div class="criterion">
+        <span class="crit-icon">⚗️</span>
+        <div class="crit-title">Volatile Acidity</div>
+        <div class="crit-val">≤ 0.29 g/L</div>
+        <div class="crit-desc">High volatile acidity = vinegar. Premium wines average just 0.29 g/L vs 0.46 g/L in low-quality bottles. Correlation: −0.26.</div>
+      </div>
+      <div class="criterion">
+        <span class="crit-icon">💧</span>
+        <div class="crit-title">Density</div>
+        <div class="crit-val">&lt; 0.994</div>
+        <div class="crit-desc">Lower density signals fermentation completeness and balance. Strongest negative driver at −0.29. Heavy, sugary wine scores poorly.</div>
+      </div>
+      <div class="criterion">
+        <span class="crit-icon">🍋</span>
+        <div class="crit-title">Citric Acid</div>
+        <div class="crit-val">&gt; 0.35 g/L</div>
+        <div class="crit-desc">Contributes freshness and balance. High-quality wines have notably more citric presence — it's the wine's brightness signal.</div>
+      </div>
+      <div class="criterion">
+        <span class="crit-icon">🧂</span>
+        <div class="crit-title">Chlorides</div>
+        <div class="crit-val">&lt; 0.06 g/L</div>
+        <div class="crit-desc">Salt content above 0.1 g/L hurts quality sharply (corr −0.20). Premium wines stay well below this threshold.</div>
+      </div>
+      <div class="criterion">
+        <span class="crit-icon">🛡️</span>
+        <div class="crit-title">Sulphates</div>
+        <div class="crit-val">0.5 – 0.8 g/L</div>
+        <div class="crit-desc">A mild positive factor (+0.04). Sulphates act as preservatives and contribute structure. Too much (>1.5) is aggressive.</div>
+      </div>
+    </div>
+    <p class="premium-insight">Premium is when alcohol says <em>bold</em>, acidity says <em>balanced</em>,<br>and every other metric knows its place.</p>
+  </div>
+</section>
+
+<!-- ── SECTION 7: MODEL BLUEPRINT ── -->
+<section id="model">
+  <div class="container">
+    <span class="section-label">Chapter V &nbsp;·&nbsp; The Recommendation Engine</span>
+    <p class="model-heading">From 12 chemicals<br>to <em>your perfect bottle.</em></p>
+    <p class="model-sub">A four-step pipeline that maps your taste DNA to wines that score where you'll love them.</p>
+    <div class="model-steps" id="modelSteps">
+      <div class="model-step">
+        <div class="step-num">01</div>
+        <div class="step-title">Ask You</div>
+        <ul class="step-items">
+          <li>Sweetness: dry → sweet</li>
+          <li>Red vs White preference</li>
+          <li>Light vs bold body</li>
+          <li>Smooth vs crisp acidity</li>
+          <li>Occasion type</li>
+        </ul>
+      </div>
+      <div class="model-step">
+        <div class="step-num">02</div>
+        <div class="step-title">Map to Chemistry</div>
+        <ul class="step-items">
+          <li>Alcohol % (key signal)</li>
+          <li>Volatile acidity level</li>
+          <li>Residual sugar range</li>
+          <li>Density threshold</li>
+          <li>Citric acid, sulphates</li>
+        </ul>
+      </div>
+      <div class="model-step">
+        <div class="step-num">03</div>
+        <div class="step-title">Predict Quality</div>
+        <ul class="step-items">
+          <li>Group into Low/Med/High</li>
+          <li>Separate Red &amp; White models</li>
+          <li>SMOTE for rare classes</li>
+          <li>6,449 clean unique records</li>
+          <li>Log-transform sugar</li>
+        </ul>
+      </div>
+      <div class="model-step">
+        <div class="step-num">04</div>
+        <div class="step-title">Recommend</div>
+        <ul class="step-items">
+          <li>Match your taste profile</li>
+          <li>Filter by quality tier</li>
+          <li>Explain the chemistry</li>
+          <li>Suggest alternatives</li>
+          <li>Learn your feedback</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SECTION 8: CHEERS ── -->
+<section id="cheers-section">
+  <div class="cheers-bg"></div>
+  <div class="container" style="position:relative;z-index:2">
+    <span class="section-label">The Toast</span>
+    <p class="cheers-heading">Every great insight<br>deserves a celebration.</p>
+    <p class="cheers-sub">Ya to win hai, ya to wine — either way, raise your glass.</p>
+    <button class="cheers-btn" id="cheersBtn" onclick="triggerCheers()">
+      <span>🥂 &nbsp; Cheers</span>
+    </button>
+  </div>
+</section>
+
+<footer>
+  <span>Best Wine For You &nbsp;·&nbsp; Rishihood University &nbsp;·&nbsp; Data × Design × Discovery</span>
+</footer>
+
+<script>
+// ── SCROLL OBSERVER ──
+const sections = document.querySelectorAll('section');
+const navDots = document.querySelectorAll('.nav-dot');
+const progressBar = document.getElementById('progressBar');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      const id = entry.target.id;
+      navDots.forEach((dot, i) => {
+        dot.classList.toggle('active', dot.dataset.target === id);
+      });
+      // Animate model steps
+      if (id === 'model') {
+        document.querySelectorAll('.model-step').forEach((s, i) => {
+          setTimeout(() => s.classList.add('animate'), i * 150);
+        });
+      }
+      // Animate factor bars
+      if (id === 'quality') {
+        setTimeout(animateBars, 300);
+      }
+    }
+  });
+}, { threshold: 0.35 });
+
+sections.forEach(s => observer.observe(s));
+
+navDots.forEach(dot => {
+  dot.addEventListener('click', () => {
+    document.getElementById(dot.dataset.target).scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY;
+  const total = document.body.scrollHeight - window.innerHeight;
+  progressBar.style.width = (scrolled / total * 100) + '%';
+});
+
+// ── QUALITY FACTORS DATA ──
+const factors = [
+  { name: 'Alcohol', note: 'Higher alcohol = fuller body = better scores. Mean 11.4% for top wines.', corr: 0.438, dir: 'pos' },
+  { name: 'Density', note: 'Lower density = better fermentation. Strongest negative predictor.', corr: 0.293, dir: 'neg' },
+  { name: 'Volatile Acidity', note: 'Makes wine taste like vinegar. Target <0.29 g/L for premium quality.', corr: 0.264, dir: 'neg' },
+  { name: 'Chlorides', note: 'Salt content. Even small excess sharply hurts quality scores.', corr: 0.202, dir: 'neg' },
+  { name: 'Citric Acid', note: 'Adds freshness and brightness. A mild but consistent positive signal.', corr: 0.082, dir: 'pos' },
+  { name: 'Fixed Acidity', note: 'Structural acidity. Too high without balance reduces quality.', corr: 0.071, dir: 'neg' },
+  { name: 'Free SO₂', note: 'Preservation freshness. Moderate levels correlate with better scores.', corr: 0.067, dir: 'pos' },
+  { name: 'Total SO₂', note: 'Total sulphur dioxide. Excess is undesirable and hurts perception.', corr: 0.035, dir: 'neg' },
+  { name: 'Sulphates', note: 'Preservative and structural contributor. Mild positive effect.', corr: 0.039, dir: 'pos' },
+  { name: 'Residual Sugar', note: 'Sweetness. No consistent quality link — it is a style preference.', corr: 0.028, dir: 'neg' },
+  { name: 'pH', note: 'Measures overall acidity balance. Mild positive at optimal range.', corr: 0.028, dir: 'pos' },
+];
+
+const factorsList = document.getElementById('factorsList');
+factors.forEach((f, i) => {
+  const row = document.createElement('div');
+  row.className = 'factor-row';
+  const pct = Math.round((f.corr / 0.44) * 100);
+  const signStr = f.dir === 'pos' ? `+${f.corr.toFixed(3)}` : `−${f.corr.toFixed(3)}`;
+  const cls = f.dir === 'pos' ? 'pos' : 'neg';
+  const barColor = f.dir === 'pos' ? 'linear-gradient(90deg,#3B8B5A,#6cd98a)' : 'linear-gradient(90deg,#8B1A1A,#e88a7e)';
+  row.innerHTML = `
+    <div class="factor-rank">${i + 1}</div>
+    <div class="factor-info">
+      <div class="factor-name">${f.name}</div>
+      <div class="factor-note">${f.note}</div>
+    </div>
+    <div class="factor-bar-wrap">
+      <div class="factor-bar-track">
+        <div class="factor-bar-fill" data-pct="${pct}" style="background:${barColor}"></div>
+      </div>
+      <div class="factor-corr ${cls}">${signStr}</div>
+    </div>
+  `;
+  factorsList.appendChild(row);
+});
+
+let barsAnimated = false;
+function animateBars() {
+  if (barsAnimated) return;
+  barsAnimated = true;
+  document.querySelectorAll('.factor-bar-fill').forEach((bar, i) => {
+    setTimeout(() => {
+      bar.style.width = bar.dataset.pct + '%';
+    }, i * 80);
+  });
+}
+
+// ── CHEERS ANIMATION ──
+function triggerCheers() {
+  const overlay = document.getElementById('cheersOverlay');
+  const glassesContainer = document.getElementById('glassesContainer');
+  const glassLeft = document.getElementById('glassLeft');
+  const glassRight = document.getElementById('glassRight');
+  const canvas = document.getElementById('cheers-canvas');
+
+  overlay.style.display = 'block';
+  glassesContainer.style.display = 'flex';
+  canvas.style.display = 'block';
+
+  // Flash overlay
+  overlay.style.animation = 'overlayFlash 1.2s ease forwards';
+
+  // Animate glasses in
+  glassLeft.style.opacity = '0';
+  glassRight.style.opacity = '0';
+  glassLeft.style.transform = 'translateX(60px) rotate(-15deg)';
+  glassRight.style.transform = 'translateX(-60px) rotate(15deg)';
+
+  setTimeout(() => {
+    glassLeft.style.transition = 'opacity 0.5s ease, transform 0.5s cubic-bezier(0.34,1.56,0.64,1)';
+    glassRight.style.transition = 'opacity 0.5s ease, transform 0.5s cubic-bezier(0.34,1.56,0.64,1)';
+    glassLeft.style.opacity = '1';
+    glassRight.style.opacity = '1';
+    glassLeft.style.transform = 'translateX(0) rotate(0deg)';
+    glassRight.style.transform = 'translateX(0) rotate(0deg)';
+  }, 200);
+
+  // Clink
+  setTimeout(() => {
+    glassLeft.style.transition = 'transform 0.4s ease';
+    glassRight.style.transition = 'transform 0.4s ease';
+    glassLeft.style.animation = 'glassClinkLeft 0.5s ease';
+    glassRight.style.animation = 'glassClinkRight 0.5s ease';
+    launchSparkles();
+    launchConfetti(canvas);
+    showCheersText();
+  }, 800);
+
+  // Fade out glasses
+  setTimeout(() => {
+    glassLeft.style.transition = 'opacity 0.8s ease';
+    glassRight.style.transition = 'opacity 0.8s ease';
+    glassLeft.style.opacity = '0';
+    glassRight.style.opacity = '0';
+  }, 3200);
+
+  setTimeout(() => {
+    glassesContainer.style.display = 'none';
+    overlay.style.display = 'none';
+    overlay.style.animation = '';
+    canvas.style.display = 'none';
+  }, 4200);
+}
+
+function showCheersText() {
+  const el = document.createElement('div');
+  el.style.cssText = `
+    position: fixed; top: 45%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 10vw, 7rem);
+    font-weight: 300; font-style: italic;
+    color: #c9963a;
+    text-shadow: 0 0 60px rgba(201,150,58,0.8);
+    z-index: 1000;
+    pointer-events: none;
+    white-space: nowrap;
+    animation: cheersTextPop 2.5s ease forwards;
+  `;
+  el.textContent = 'Cheers! 🥂';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+
+function launchSparkles() {
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 2;
+  const colors = ['#c9963a', '#e8c07a', '#c4566a', '#f5ede0', '#8b1a35', '#ffffff'];
+  for (let i = 0; i < 32; i++) {
+    const el = document.createElement('div');
+    const angle = (Math.random() * 360) * Math.PI / 180;
+    const speed = 60 + Math.random() * 140;
+    const dx = Math.cos(angle) * speed;
+    const dy = Math.sin(angle) * speed;
+    const size = 4 + Math.random() * 8;
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    el.style.cssText = `
+      position: fixed;
+      width: ${size}px; height: ${size}px;
+      background: ${color};
+      border-radius: 50%;
+      left: ${cx + dx}px; top: ${cy + dy}px;
+      z-index: 1001; pointer-events: none;
+      animation: sparkle ${0.8 + Math.random() * 0.8}s ease ${Math.random() * 0.3}s forwards;
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1800);
+  }
+}
+
+function launchConfetti(canvas) {
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors = ['#c9963a','#e8c07a','#c4566a','#8b1a35','#f5ede0','#ffffff','#5c1228'];
+  const particles = [];
+
+  for (let i = 0; i < 160; i++) {
+    particles.push({
+      x: window.innerWidth * 0.3 + Math.random() * window.innerWidth * 0.4,
+      y: window.innerHeight * 0.4 + Math.random() * window.innerHeight * 0.2,
+      vx: (Math.random() - 0.5) * 12,
+      vy: -(3 + Math.random() * 10),
+      rotation: Math.random() * 360,
+      rotSpeed: (Math.random() - 0.5) * 8,
+      w: 6 + Math.random() * 10,
+      h: 4 + Math.random() * 6,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: 1,
+      gravity: 0.2 + Math.random() * 0.15,
+    });
+  }
+
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.gravity;
+      p.rotation += p.rotSpeed;
+      p.alpha -= 0.008;
+      if (p.alpha <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.alpha);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    frame++;
+    if (frame < 180) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  draw();
+}
+</script>
+</body>
+</html>
