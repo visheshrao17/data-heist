@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wine Quality Story Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f7f3e9;
+      --ink: #1f1b19;
+      --wine: #7d1f32;
+      --wine-soft: #b04a5e;
+      --olive: #646145;
+      --gold: #b2873d;
+      --slate: #30404d;
+      --cloud: #fffdf8;
+      --good: #3b7f57;
+      --warn: #d9892f;
+      --bad: #b02d2d;
+      --line: rgba(31, 27, 25, 0.16);
+      --shadow: 0 16px 40px rgba(25, 17, 13, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background:
+        radial-gradient(1200px 500px at 80% -10%, rgba(125, 31, 50, 0.10), transparent 60%),
+        radial-gradient(900px 450px at 0% 100%, rgba(100, 97, 69, 0.14), transparent 55%),
+        var(--paper);
+    }
+
+    .slides {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transform: translateX(0);
+      transition: transform 520ms cubic-bezier(.22,.95,.32,1);
+    }
+
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      flex: 0 0 100vw;
+      padding: clamp(28px, 4vw, 56px);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: clamp(16px, 2vw, 24px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 20px;
+      border: 1px solid var(--line);
+      pointer-events: none;
+    }
+
+    .kicker {
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      font-size: clamp(11px, 1.2vw, 13px);
+      color: var(--olive);
+      font-weight: 700;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      line-height: 1.05;
+      letter-spacing: .01em;
+    }
+
+    h1 { font-size: clamp(44px, 8vw, 86px); }
+    h2 { font-size: clamp(34px, 5.2vw, 62px); }
+    h3 { font-size: clamp(24px, 2.6vw, 34px); }
+
+    p {
+      margin: 0;
+      line-height: 1.5;
+      font-size: clamp(16px, 1.8vw, 22px);
+      max-width: 72ch;
+    }
+
+    .muted { color: rgba(31, 27, 25, 0.72); }
+    .wine { color: var(--wine); }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: clamp(20px, 3vw, 44px);
+      align-items: center;
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow);
+      border-radius: 18px;
+      padding: clamp(16px, 2vw, 26px);
+      backdrop-filter: blur(6px);
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(10px, 1.2vw, 14px);
+      margin-top: 12px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--cloud);
+      padding: 14px;
+    }
+
+    .metric .value {
+      font-family: "JetBrains Mono", monospace;
+      font-size: clamp(18px, 2.2vw, 30px);
+      color: var(--wine);
+      font-weight: 700;
+    }
+
+    .metric .label {
+      margin-top: 6px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .10em;
+      color: rgba(31, 27, 25, 0.72);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(14px, 2vw, 26px);
+      align-items: start;
+    }
+
+    .story-list {
+      margin: 0;
+      padding-left: 22px;
+      display: grid;
+      gap: 10px;
+      font-size: clamp(16px, 1.6vw, 20px);
+      line-height: 1.4;
+    }
+
+    .domain-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(14px, 1.3vw, 17px);
+      background: var(--cloud);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .domain-table th,
+    .domain-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+
+    .domain-table tr:last-child td { border-bottom: none; }
+    .domain-table th {
+      background: rgba(125, 31, 50, 0.08);
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      font-weight: 700;
+    }
+
+    .good { background: rgba(59, 127, 87, .10); color: var(--good); border-color: rgba(59, 127, 87, .35); }
+    .warn { background: rgba(217, 137, 47, .12); color: var(--warn); border-color: rgba(217, 137, 47, .35); }
+    .bad { background: rgba(176, 45, 45, .10); color: var(--bad); border-color: rgba(176, 45, 45, .35); }
+
+    .bars {
+      display: grid;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 170px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .bar-track {
+      position: relative;
+      height: 12px;
+      background: #e7dfcf;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--wine-soft), var(--wine));
+      border-radius: inherit;
+    }
+
+    .before-after {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--cloud);
+      padding: 14px;
+      box-shadow: 0 8px 20px rgba(24, 18, 12, 0.08);
+    }
+
+    .panel h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--olive);
+    }
+
+    .panel ul {
+      margin: 0;
+      padding-left: 20px;
+      line-height: 1.45;
+      font-size: 15px;
+    }
+
+    .quote {
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(28px, 4.4vw, 54px);
+      line-height: 1.15;
+      max-width: 18ch;
+      color: var(--wine);
+      text-wrap: balance;
+    }
+
+    .footer-note {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: rgba(31, 27, 25, 0.7);
+      letter-spacing: .04em;
+    }
+
+    .controls {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .btn, .counter {
+      pointer-events: auto;
+      border: 1px solid rgba(31, 27, 25, 0.22);
+      background: rgba(255, 253, 248, 0.92);
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .progress-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 5px;
+      z-index: 60;
+      background: rgba(255,255,255,0.4);
+    }
+
+    .progress {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--wine-soft), var(--wine));
+      transition: width 280ms ease;
+    }
+
+    .dots {
+      position: fixed;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: grid;
+      gap: 8px;
+      z-index: 30;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(31, 27, 25, 0.35);
+      background: rgba(255, 255, 255, .7);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .dot.active {
+      background: var(--wine);
+      border-color: var(--wine);
+      transform: scale(1.1);
+    }
+
+    .stagger > * {
+      opacity: 0;
+      transform: translateY(16px);
+      animation: rise .7s forwards;
+    }
+
+    .stagger > *:nth-child(1) { animation-delay: .05s; }
+    .stagger > *:nth-child(2) { animation-delay: .12s; }
+    .stagger > *:nth-child(3) { animation-delay: .19s; }
+    .stagger > *:nth-child(4) { animation-delay: .26s; }
+    .stagger > *:nth-child(5) { animation-delay: .33s; }
+
+    @keyframes rise {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .two-col,
+      .before-after,
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+      .bar-row {
+        grid-template-columns: 1fr;
+      }
+      .dots { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+
+  <main class="deck" aria-label="Wine quality storytelling slides">
+    <section class="slides" id="slides">
+
+      <article class="slide">
+        <div class="kicker">Wine Dataset Story Deck</div>
+        <div class="hero-grid stagger">
+          <div>
+            <h1>From Cellar <span class="wine">Chaos</span><br>to Modeling <span class="wine">Clarity</span></h1>
+            <p class="muted">A storytelling walkthrough of the wine data quality audit and EDA. This deck reframes the report as a narrative: what we found, why it matters, and what to do next.</p>
+          </div>
+          <div class="glass">
+            <h3>Opening Snapshot</h3>
+            <div class="metric-grid">
+              <div class="metric">
+                <div class="value">32,485</div>
+                <div class="label">Samples</div>
+              </div>
+              <div class="metric">
+                <div class="value">12+</div>
+                <div class="label">Core Features</div>
+              </div>
+              <div class="metric">
+                <div class="value">2</div>
+                <div class="label">Wine Types</div>
+              </div>
+            </div>
+            <p style="margin-top:12px" class="muted">Press <strong>→</strong> / <strong>←</strong>, <strong>Space</strong>, or use the buttons below.</p>
+          </div>
+        </div>
+        <div class="footer-note"><span>Act I · Understand the data</span><span>Slide 1</span></div>
+      </article>
+
+      <article class="slide">
+        <div class="kicker">Act I · The Inventory</div>
+        <div class="two-col stagger">
+          <div class="glass">
+            <h2>What’s in the Cellar?</h2>
+            <p class="muted">Each record captures physicochemical signals and a sensory quality score. Most data points are cleanly structured with one key categorical field: wine type.</p>
+            <ul class="story-list" style="margin-top:14px;">
+              <li>Target: <strong>quality</strong> (ordinal score)</li>
+              <li>Types: <strong>Red Wine</strong> and <strong>White Wine</strong></li>
+              <li>Signal-heavy variables: acidity, sulphates, alcohol, density, SO₂</li>
+              <li>Distribution warning: grades 5 and 6 dominate the label space</li>
+            </ul>
+          </div>
+          <div class="glass">
+            <h3>Why this matters first</h3>
+            <p class="muted">A model can only be as reliable as the quality of its input. Before chasing accuracy, we audit trustworthiness across all quality domains.</p>
+            <div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap;">
+              <span class="chip good">Schema readable</span>
+              <span class="chip warn">Class imbalance</span>
+              <span class="chip bad">Outlier risk</span>
+            </div>
+          </div>
+        </div>
+        <div class="footer-note"><span>Act I · Understand the data</span><span>Slide 2</span></div>
+      </article>
+
+      <article class="slide">
+        <div class="kicker">Act II · The Seven-Domain Audit</div>
+        <div class="stagger">
+          <h2>Trust Scoreboard</h2>
+          <p class="muted">The dataset was evaluated across all seven quality domains. Most structural checks pass, while statistical shape and label balance are the critical pain points.</p>
+          <table class="domain-table" style="margin-top:12px;">
+            <thead>
+              <tr><th>Domain</th><th>Status</th><th>Narrative Finding</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1. Statistical Analysis</td><td><span class="chip bad">High Risk</span></td><td>Heavy skew and long tails in chlorides, fixed acidity, volatile acidity.</td></tr>
+              <tr><td>2. Formatting & Standardization</td><td><span class="chip good">Stable</span></td><td>Types mostly consistent after column normalization.</td></tr>
+              <tr><td>3. Relational Integrity</td><td><span class="chip warn">N/A with note</span></td><td>Single-table structure; foreign-key checks not applicable.</td></tr>
+              <tr><td>4. Deduplication</td><td><span class="chip warn">Watchlist</span></td><td>Business-duplicate logic recommended beyond strict row equality.</td></tr>
+              <tr><td>5. Visual & Trend Analysis</td><td><span class="chip good">Useful</span></td><td>Correlations and pair patterns are interpretable for feature selection.</td></tr>
+              <tr><td>6. Completeness & Coverage</td><td><span class="chip good">Strong</span></td><td>Missingness is manageable with median/mode strategies.</td></tr>
+              <tr><td>7. Categorical Quality</td><td><span class="chip good">Strong</span></td><td>Low cardinality and consistent category labels after trim/case standardization.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="footer-note"><span>Act II · Quality diagnostics</span><span>Slide 3</span></div>
+      </article>
+
+      <article class="slide">
+        <div class="kicker">Act III · Statistical Tension</div>
+        <div class="two-col stagger">
+          <div class="glass">
+            <h2>Where the Data Pushes Back</h2>
+            <p class="muted">Outliers are not random noise here; they reflect chemistry extremes that can distort model fit if untreated.</p>
+            <div class="bars">
+              <div class="bar-row">
+                <span>Chlorides</span>
+                <div class="bar-track"><div class="bar-fill" style="width: 94%"></div></div>
+                <strong>Skew 5.38</strong>
+              </div>
+              <div class="bar-row">
+                <span>Fixed Acidity</span>
+                <div class="bar-track"><div class="bar-fill" style="width: 64%"></div></div>
+                <strong>Skew 1.81</strong>
+              </div>
+              <div class="bar-row">
+                <span>Sulphates</span>
+                <div class="bar-track"><div class="bar-fill" style="width: 63%"></div></div>
+                <strong>Skew 1.82</strong>
+              </div>
+              <div class="bar-row">
+                <span>Volatile Acidity</span>
+                <div class="bar-track"><div class="bar-fill" style="width: 54%"></div></div>
+                <strong>Skew 1.44</strong>
+              </div>
+            </div>
+          </div>
+          <div class="glass">
+            <h3>Interpretation</h3>
+            <ul class="story-list">
+              <li>Right tails indicate rare but influential observations.</li>
+              <li>IQR and Z-score both flag concentration in a few variables.</li>
+              <li>Capping or robust transforms improve model stability.</li>
+              <li>Keep the original values archived for traceability.</li>
+            </ul>
+            <p style="margin-top:10px" class="muted">Takeaway: don’t delete chemistry extremes blindly; control their influence.</p>
+          </div>
+        </div>
+        <div class="footer-note"><span>Act III · The anomaly chapter</span><span>Slide 4</span></div>
+      </article>
+
+      <article class="slide">
+        <div class="kicker">Act IV · Structure & Integrity</div>
+        <div class="two-col stagger">
+          <div class="glass">
+            <h2>Formatting, Categories, Duplicates</h2>
+            <ul class="story-list" style="margin-top:10px;">
+              <li>Column names standardized to machine-friendly snake_case.</li>
+              <li>Categorical fields trimmed and case-normalized.</li>
+              <li>Single-table setup: relational integrity logged as non-applicable.</li>
+              <li>Dedup checks run in two modes: full-row and business-key logic.</li>
+            </ul>
+          </div>
+          <div class="glass">
+            <h3>Completeness Story</h3>
+            <p class="muted">Missing values are visible, measurable, and controllable. Median/mode imputations provide a practical baseline with minimal distribution drift.</p>
+            <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+              <span class="chip good">Missingness mapped</span>
+              <span class="chip good">Imputation applied</span>
+              <span class="chip warn">Review by feature criticality</span>
+            </div>
+          </div>
+        </div>
+        <div class="footer-note"><span>Act IV · Data hygiene</span><span>Slide 5</span></div>
+      </article>
+
+      <article class="slide">
+        <div class="kicker">Act V · Relationship Signals</div>
+        <div class="two-col stagger">
+          <div class="glass">
+            <h2>What Drives Quality?</h2>
+            <p class="muted">Correlation and pairwise structure suggest strong predictive utility in alcohol, acidity balance, and preservative chemistry.</p>
+            <ul class="story-list" style="margin-top:12px;">
+              <li><strong>Alcohol</strong> often tracks positively with quality.</li>
+              <li><strong>Volatile acidity</strong> trends negatively for higher grades.</li>
+              <li><strong>Density and sugar</strong> interactions differ by wine type.</li>
+              <li>Pairplots reveal type-specific clustering patterns.</li>
+            </ul>
+          </div>
+          <div class="glass">
+            <h3>Modeling Implication</h3>
+            <p class="quote">“The data already tells us the chemistry story. Modeling should amplify it, not fight it.”</p>
+          </div>
+        </div>
+        <div class="footer-note"><span>Act V · Signal extraction</span><span>Slide 6</span></div>
+      </article>
+
+      <article class="slide">
+        <div class="kicker">Act VI · Cleaning Interventions</div>
+        <div class="stagger">
+          <h2>Before vs After</h2>
+          <p class="muted">Cleaning was performed with minimal information loss and maximum reproducibility.</p>
+          <div class="before-after">
+            <div class="panel">
+              <h4>Before Cleaning</h4>
+              <ul>
+                <li>Skewed distributions in critical numerical variables</li>
+                <li>Potential duplicate patterns under business logic</li>
+                <li>Raw categorical formatting inconsistencies</li>
+                <li>Outlier leverage affecting statistical summaries</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h4>After Cleaning</h4>
+              <ul>
+                <li>Standardized schema and categories</li>
+                <li>Duplicate handling policy applied</li>
+                <li>Missing values imputed with documented strategy</li>
+                <li>Outliers capped by IQR clipping for stable modeling</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="footer-note"><span>Act VI · Controlled transformation</span><span>Slide 7</span></div>
+      </article>
+
+      <article class="slide">
+        <div class="kicker">Act VII · Final Recommendations</div>
+        <div class="two-col stagger">
+          <div class="glass">
+            <h2>What to Build Next</h2>
+            <ol class="story-list" style="padding-left:22px; margin-top:10px;">
+              <li>Train baseline regression and ordinal classification models.</li>
+              <li>Handle quality imbalance with class-aware sampling.</li>
+              <li>Use cross-validation and compare linear vs tree ensembles.</li>
+              <li>Track MAE/RMSE and class-level recall for rare grades.</li>
+              <li>Add explainability: feature importance + SHAP.</li>
+            </ol>
+          </div>
+          <div class="glass">
+            <h3>Executive Summary</h3>
+            <p class="muted">The dataset is usable and rich. Main constraints are imbalance and outlier behavior, not schema failure. With robust preprocessing, this can support reliable quality prediction.</p>
+            <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+              <span class="chip good">Ready for modeling</span>
+              <span class="chip warn">Needs class strategy</span>
+              <span class="chip warn">Needs robust scaling/capping</span>
+            </div>
+          </div>
+        </div>
+        <div class="footer-note"><span>Act VII · Decision slide</span><span>Slide 8</span></div>
+      </article>
+
+      <article class="slide">
+        <div class="kicker">The End</div>
+        <div class="stagger" style="display:grid; align-content:center; gap:20px;">
+          <h1>Questions?</h1>
+          <p class="muted">This storytelling deck was generated from your wine EDA narrative and quality audit workflow.</p>
+          <p><strong>Tip:</strong> Export this page to PDF from the browser for presentation handouts.</p>
+        </div>
+        <div class="footer-note"><span>Appendix available in notebook</span><span>Slide 9</span></div>
+      </article>
+
+    </section>
+  </main>
+
+  <div class="dots" id="dots" aria-label="Slide navigation dots"></div>
+
+  <div class="controls" aria-label="Presentation controls">
+    <button class="btn" id="prevBtn" type="button">← Prev</button>
+    <div class="counter" id="counter">1 / 9</div>
+    <button class="btn" id="nextBtn" type="button">Next →</button>
+  </div>
+
+  <script>
+    (function () {
+      const slidesWrap = document.getElementById("slides");
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const counter = document.getElementById("counter");
+      const progress = document.getElementById("progress");
+      const dotsWrap = document.getElementById("dots");
+
+      let index = 0;
+
+      slides.forEach((_, i) => {
+        const dot = document.createElement("button");
+        dot.className = "dot";
+        dot.type = "button";
+        dot.setAttribute("aria-label", `Go to slide ${i + 1}`);
+        dot.addEventListener("click", () => goTo(i));
+        dotsWrap.appendChild(dot);
+      });
+
+      function render() {
+        slidesWrap.style.transform = `translateX(-${index * 100}vw)`;
+        counter.textContent = `${index + 1} / ${slides.length}`;
+        progress.style.width = `${((index + 1) / slides.length) * 100}%`;
+
+        const dots = Array.from(dotsWrap.querySelectorAll(".dot"));
+        dots.forEach((d, i) => d.classList.toggle("active", i === index));
+      }
+
+      function goTo(i) {
+        index = Math.max(0, Math.min(slides.length - 1, i));
+        render();
+      }
+
+      function next() { goTo(index + 1); }
+      function prev() { goTo(index - 1); }
+
+      nextBtn.addEventListener("click", next);
+      prevBtn.addEventListener("click", prev);
+
+      document.addEventListener("keydown", (e) => {
+        if (["ArrowRight", "PageDown", " "].includes(e.key)) {
+          e.preventDefault();
+          next();
+        }
+        if (["ArrowLeft", "PageUp"].includes(e.key)) {
+          e.preventDefault();
+          prev();
+        }
+        if (e.key === "Home") goTo(0);
+        if (e.key === "End") goTo(slides.length - 1);
+      });
+
+      let touchStartX = null;
+      document.addEventListener("touchstart", (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+      }, { passive: true });
+      document.addEventListener("touchend", (e) => {
+        if (touchStartX === null) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 50) {
+          if (dx < 0) next();
+          else prev();
+        }
+        touchStartX = null;
+      }, { passive: true });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
